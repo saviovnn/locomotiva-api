@@ -48,11 +48,11 @@ A documentação interativa da API está disponível em:
 
 ## Endpoints Principais
 
+- `POST /mapa-rota` - Busca uma rota entre duas cidades e retorna dados completos para montar o mapa
+- `POST /coordenadas-cidades` - Obtém as coordenadas de múltiplas cidades de uma vez
+- `GET /coordenadas-cidade/{cidade}` - Obtém as coordenadas de uma cidade específica
 - `GET /cidades/{bitola}` - Lista todas as cidades disponíveis para uma bitola
-- `POST /buscar-rota` - Busca uma rota entre duas cidades
 - `GET /rotas/{bitola}` - Lista todas as rotas de uma bitola
-- `GET /coordenadas/{cidade}` - Obtém as coordenadas de uma cidade
-- `GET /linhas-ferroviarias` - Obtém o GeoJSON das linhas ferroviárias
 
 
 ## Notas

@@ -68,6 +68,21 @@ class MapaRequest(BaseModel):
         }
     }
 
+class CoordenadasCidadesRequest(BaseModel):
+    cidades: List[str] = Field(
+        ...,
+        description="Lista de cidades no formato 'Cidade_UF'",
+        example=["Leme_SP", "Taubaté_SP", "São Paulo_SP"]
+    )
+    
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "cidades": ["Leme_SP", "Taubaté_SP", "São Paulo_SP"]
+            }
+        }
+    }
+
 class MapaResponse(BaseModel):
     sucesso: bool = Field(..., description="Indica se a busca foi bem-sucedida")
     rota: Optional[Dict[str, Any]] = Field(None, description="Dados da rota encontrada")
@@ -399,6 +414,58 @@ async def obter_coordenadas_cidade_endpoint(
         }
     else:
         raise HTTPException(status_code=404, detail=f"Cidade '{cidade}' não encontrada")
+
+@app.post("/coordenadas-cidades")
+async def obter_coordenadas_multiplas_cidades(request: CoordenadasCidadesRequest):
+    """
+    Retorna as coordenadas de múltiplas cidades de uma vez.
+    
+    Aceita uma lista de cidades e retorna todas as coordenadas encontradas.
+    Cidades não encontradas não serão incluídas no resultado.
+    
+    **Exemplo de uso:**
+    ```json
+    {
+        "cidades": ["Leme_SP", "Taubaté_SP", "São Paulo_SP"]
+    }
+    ```
+    
+    **Resposta:**
+    ```json
+    {
+        "total": 3,
+        "encontradas": 3,
+        "coordenadas": [
+            {
+                "nome": "Leme_SP",
+                "latitude": -22.23614280399994,
+                "longitude": -47.36555590599994,
+                "uf": "SP",
+                "municipio": "Leme"
+            },
+            ...
+        ]
+    }
+    ```
+    """
+    coordenadas_encontradas = []
+    
+    for cidade in request.cidades:
+        coords = obter_coordenadas_cidade(cidade)
+        if coords:
+            coordenadas_encontradas.append({
+                "nome": cidade,
+                "latitude": coords["latitude"],
+                "longitude": coords["longitude"],
+                "uf": coords["uf"],
+                "municipio": coords["municipio"]
+            })
+    
+    return {
+        "total": len(request.cidades),
+        "encontradas": len(coordenadas_encontradas),
+        "coordenadas": coordenadas_encontradas
+    }
 
 @app.get("/cidades/{bitola}")
 def listar_cidades(
